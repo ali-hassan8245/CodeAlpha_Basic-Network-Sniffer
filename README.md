@@ -2,72 +2,160 @@
 
 ## Overview
 
-The Basic Network Sniffer project is designed to capture and analyze network traffic. It allows users to monitor network packets in real-time and provides insights into network behavior. This tool can be used for educational purposes, network troubleshooting, and security analysis.
+The **Basic Network Sniffer** is a Python-based tool designed to capture and analyze network traffic packets in real-time. This project helps in understanding how data travels through a network and provides basic information about different network protocols.
+
+The sniffer captures packets, extracts important details such as source and destination IP addresses, protocols, ports, and payload information. It is developed for educational purposes to understand the fundamentals of networking and packet analysis.
+
+---
 
 ## Features
 
-- Capture live network traffic
-- Analyze packet details
-- Support for multiple protocols
-- Real-time packet filtering
-- Export captured data for further analysis
+* Capture live network traffic packets
+* Analyze packet structure and information
+* Display source and destination IP addresses
+* Identify network protocols (TCP, UDP, Other)
+* Show source and destination ports
+* Extract and display packet payload data
+* Count captured protocols
+* Export captured packet information into a CSV file
+
+---
+
+## Technologies Used
+
+* Python 3
+* Scapy Library
+* CSV Module
+
+---
 
 ## Installation
 
 ### Prerequisites
 
-Ensure that you have the following installed on your machine:
+Make sure Python 3 is installed on your system.
 
-- Python 3.13 or later
-- [Install required Python packages](#dependencies)
+Check Python version:
 
-### Dependencies
+```bash
+python --version
+```
 
-To install the necessary Python packages, run:
+---
+
+### Install Dependencies
+
+Install the required library:
 
 ```bash
 pip install -r requirements.txt
 ```
 
-This will install packages like `numpy`, `pandas`, `requests`, and more.
+The `requirements.txt` file contains:
+
+```
+scapy
+```
+
+---
 
 ## Usage
 
-To start capturing packets immediately, you can run the script and see live outputs:
+Run the program:
 
 ```bash
 python main.py
 ```
 
-If you wish to save captured packets to a CSV file, ensure that the `save_packets_to_file()` function is called in the script:
+The program will start capturing network packets and display information such as:
 
-```python
-save_packets_to_file()
-``` 
+* Source IP
+* Destination IP
+* Protocol type
+* Source port
+* Destination port
+* Payload data
 
-Read the section about the functions in the script to understand how to capture packets live by calling:
+Example output:
 
-```python
-capture_from_network()
+```
+-------------------------
+
+Source IP       : 192.168.1.10
+
+Destination IP  : 142.250.183.14
+
+Protocol        : TCP
+
+Source Port     : 52345
+
+Destination Port: 443
+
+Payload         : Example Data
 ```
 
-Refer to the function documentation within the code for detailed descriptions.
-## Contributing
+After capturing packets, the program creates:
 
-Contributions are welcome! Please fork the repository and submit a pull request for review.
+```
+captured_packets.csv
+```
 
-### Guidelines
+This file contains all captured packet details for further analysis.
 
-1. Ensure code quality and readability.
-2. Write clear commit messages.
-3. Maintain consistent code style.
+---
+
+## Project Structure
+
+```
+Basic-Network-Sniffer/
+
+│
+├── main.py
+├── requirements.txt
+├── captured_packets.csv
+└── README.md
+```
+
+---
+
+## How It Works
+
+1. The program starts packet capturing using the Scapy library.
+2. Each captured packet is analyzed.
+3. The program extracts:
+
+   * IP addresses
+   * Protocol information
+   * Port numbers
+   * Payload data
+4. The collected information is displayed on the screen.
+5. Packet records are saved into a CSV file.
+
+---
+
+## Learning Objectives
+
+This project helps to understand:
+
+* How network packets flow between devices
+* Basic network protocols
+* Packet structure and analysis
+* The role of IP addresses and ports
+* Fundamentals of network monitoring
+
+---
+
+## Limitations
+
+* Designed only for educational and testing purposes
+* Requires administrator/root privileges on some systems
+* Does not provide advanced packet analysis like professional tools such as Wireshark
+
+---
 
 ## License
 
-This project is licensed under the MIT License - see the [LICENSE.md](LICENSE.md) file for details.
+This project is created for educational purposes.
 
-
-## Acknowledgments
-
-- Inspiration and help received from the community.
-- Open-source libraries and tools that made this project possible.# Basic-Network-Sniffer
+```
+```
