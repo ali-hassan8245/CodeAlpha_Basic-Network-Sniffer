@@ -1,75 +1,157 @@
-from scapy.layers.inet import IP, TCP, UDP
-from scapy.packet import Raw
-from scapy.all import sniff
+# Basic Network Sniffer
+# Educational Purpose
+
+from scapy.all import sniff, IP, TCP, UDP, Raw
 from collections import Counter
 import csv
 
-# Initialize a packet counter
-packet_counts = Counter()
+
+protocol_count = Counter()
+captured_packets = []
 
 
-def process_packet(packet):
-    """Callback function to handle packet processing."""
+def get_protocol(packet):
+
+    if TCP in packet:
+        return "TCP"
+
+    elif UDP in packet:
+        return "UDP"
+
+    else:
+        return "Other"
+
+
+
+def analyze_packet(packet):
+
     if IP in packet:
-        ip_src = packet[IP].src
-        ip_dst = packet[IP].dst
-        protocol = packet[IP].proto
-        packet_counts[protocol] += 1
+
+        source_ip = packet[IP].src
+        destination_ip = packet[IP].dst
+
+        protocol = get_protocol(packet)
+
+        protocol_count[protocol] += 1
+
+
+        source_port = "-"
+        destination_port = "-"
+
 
         if TCP in packet:
-            tcp_sport = packet[TCP].sport
-            tcp_dport = packet[TCP].dport
-            print(f"IP: {ip_src} -> {ip_dst} | TCP: {tcp_sport} -> {tcp_dport}")
 
-            # Print payload if exists
-            if Raw in packet:
-                payload = packet[Raw].load
-                print(f"  Payload: {payload[:100]}")
+            source_port = packet[TCP].sport
+            destination_port = packet[TCP].dport
+
 
         elif UDP in packet:
-            udp_sport = packet[UDP].sport
-            udp_dport = packet[UDP].dport
-            print(f"IP: {ip_src} -> {ip_dst} | UDP: {udp_sport} -> {udp_dport}")
 
-        else:
-            print(f"IP Packet: {ip_src} -> {ip_dst} | Protocol: {protocol}")
-
-        print(f"Packet Counts: {packet_counts}")
+            source_port = packet[UDP].sport
+            destination_port = packet[UDP].dport
 
 
-def capture_from_network():
-    """Capture packets from the network and process them."""
-    sniff(prn=process_packet, store=0)
+
+        payload = "No Payload"
 
 
-def save_packets_to_file(filename='captured_packets.csv'):
-    """Capture packets and save information to a CSV file."""
-    with open(filename, 'w') as file:
+        if Raw in packet:
+
+            try:
+                payload = packet[Raw].load.decode(
+                    errors="ignore"
+                )
+
+            except:
+                payload = "Binary Data"
+
+
+
+        print("\n-------------------------")
+
+        print(f"Source IP      : {source_ip}")
+
+        print(f"Destination IP : {destination_ip}")
+
+        print(f"Protocol       : {protocol}")
+
+        print(f"Source Port    : {source_port}")
+
+        print(f"Destination Port: {destination_port}")
+
+        print(f"Payload        : {payload[:100]}")
+
+
+
+        captured_packets.append(
+            [
+                source_ip,
+                destination_ip,
+                protocol,
+                source_port,
+                destination_port,
+                payload[:100]
+            ]
+        )
+
+
+
+def start_sniffer():
+
+    print("Starting Network Sniffer...")
+
+    sniff(
+        prn=analyze_packet,
+        count=20,
+        store=False
+    )
+
+
+
+def save_to_csv():
+
+    with open(
+        "captured_packets.csv",
+        "w",
+        newline=""
+    ) as file:
+
+
         writer = csv.writer(file)
-        writer.writerow(['Source IP', 'Destination IP', 'Protocol', 'Source Port', 'Destination Port'])
-
-        def process_and_record_packet(packet):
-            """Process packet and record its information."""
-            if IP in packet:
-                ip_src = packet[IP].src
-                ip_dst = packet[IP].dst
-                protocol = packet[IP].proto
-                row = [ip_src, ip_dst, protocol, '', '']
-
-                if TCP in packet:
-                    row[3] = packet[TCP].sport
-                    row[4] = packet[TCP].dport
-                elif UDP in packet:
-                    row[3] = packet[UDP].sport
-                    row[4] = packet[UDP].dport
-
-                writer.writerow(row)
-                print(f"Captured Packet: {row}")
-
-        sniff(prn=process_and_record_packet, store=0)
 
 
-# Choose one of the following based on the desired functionality
-capture_from_network()
-# or
-save_packets_to_file()
+        writer.writerow(
+            [
+                "Source IP",
+                "Destination IP",
+                "Protocol",
+                "Source Port",
+                "Destination Port",
+                "Payload"
+            ]
+        )
+
+
+        writer.writerows(captured_packets)
+
+
+
+    print("\nPackets saved successfully!")
+
+
+
+start_sniffer()
+
+
+print("\nProtocol Summary:")
+
+for protocol,count in protocol_count.items():
+
+    print(
+        protocol,
+        ":",
+        count
+    )
+
+
+save_to_csv()
